@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>レポートセルフチェックシート</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+
+      :root {
+        --bg: #f4f6f3;
+        --surface: #ffffff;
+        --surface-2: #eef2ec;
+        --ink: #1c2420;
+        --ink-soft: #4a554e;
+        --line: #cfd8cf;
+        --accent: #14604a;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcebe2;
+        --warn-bg: #fdf0ef;
+        --warn-line: #c0392b;
+        --warn-ink: #a02318;
+        --ok: #14604a;
+        --na: #6b7670;
+        --todo: #b3541e;
+        --shadow: 0 1px 3px rgba(20, 40, 30, .10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141816;
+          --surface: #1e2421;
+          --surface-2: #262d29;
+          --ink: #e8ede9;
+          --ink-soft: #a9b5ac;
+          --line: #3a443e;
+          --accent: #3fae87;
+          --accent-ink: #0d1512;
+          --accent-soft: #24443a;
+          --warn-bg: #3a2320;
+          --warn-line: #e0685c;
+          --warn-ink: #f0a49c;
+          --ok: #3fae87;
+          --na: #93a198;
+          --todo: #e0955a;
+          --shadow: 0 1px 3px rgba(0,0,0,.4);
+        }
+      }
+
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+        font-size: 16px;
+        line-height: 1.7;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 64px; }
+
+      h1 {
+        font-size: 1.55rem; line-height: 1.35; margin: 4px 0 6px;
+        font-weight: 800; letter-spacing: .01em;
+      }
+      .lead { color: var(--ink-soft); margin: 0 0 18px; font-size: .95rem; }
+      h2 {
+        font-size: 1.2rem; margin: 0 0 4px; font-weight: 800;
+        display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+      }
+      h2 .count { font-size: .85rem; font-weight: 700; color: var(--accent); }
+      .sec-note { color: var(--ink-soft); font-size: .9rem; margin: 0 0 12px; }
+      section.card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+        box-shadow: var(--shadow); padding: 18px 18px 20px; margin: 0 0 20px;
+      }
+
+      /* 注意書き */
+      .warning {
+        border: 2.5px solid var(--warn-line); background: var(--warn-bg);
+        border-radius: 10px; padding: 14px 18px; margin: 0 0 20px;
+      }
+      .warning p {
+        margin: 0; color: var(--warn-ink); font-weight: 800;
+        font-size: 1.12rem; line-height: 1.6;
+      }
+      .warning p + p { margin-top: 2px; }
+
+      /* 基本情報 */
+      .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+      .fields .wide { grid-column: 1 / -1; }
+      label.flabel { display: block; font-size: .85rem; font-weight: 700; margin-bottom: 4px; }
+      input[type="text"], input[type="date"] {
+        width: 100%; padding: 8px 10px; font-size: 1rem; color: var(--ink);
+        background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+        font-family: inherit;
+      }
+      input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      @media (max-width: 560px) {
+        .fields { grid-template-columns: 1fr; }
+        table.sample th, table.sample td { padding: 6px 10px; font-size: .9rem; white-space: normal; }
+        table.sample { min-width: 0; }
+      }
+
+      /* お手本 */
+      .example + .example { margin-top: 26px; border-top: 1px dashed var(--line); padding-top: 22px; }
+      .ex-title { font-weight: 800; font-size: 1.02rem; margin: 0 0 10px; }
+      .ex-title .tag {
+        display: inline-block; background: var(--accent); color: var(--accent-ink);
+        font-size: .75rem; font-weight: 700; border-radius: 4px; padding: 1px 8px;
+        margin-right: 8px; vertical-align: 2px;
+      }
+      figure { margin: 0; }
+      .fig-scroll { overflow-x: auto; }
+      svg.chart { display: block; width: 100%; height: auto; }
+      figcaption.fig-cap { text-align: center; font-weight: 700; margin-top: 8px; font-size: .95rem; }
+      .tbl-cap { text-align: center; font-weight: 700; margin: 0 0 8px; font-size: .95rem; }
+      table.sample { border-collapse: collapse; margin: 0 auto; min-width: 300px; }
+      table.sample th, table.sample td {
+        padding: 7px 22px; text-align: center; font-size: .98rem; white-space: nowrap;
+      }
+      table.sample thead th { border-top: 2.5px solid var(--ink); border-bottom: 1.2px solid var(--ink); font-weight: 700; }
+      table.sample tbody tr:last-child td { border-bottom: 2.5px solid var(--ink); }
+      .tbl-note { text-align: center; color: var(--ink-soft); font-size: .85rem; margin: 8px 0 0; }
+      ul.points { margin: 12px 0 0; padding-left: 1.3em; font-size: .92rem; }
+      ul.points li { margin: 3px 0; }
+      ul.points b { color: var(--accent); }
+
+      /* チェック項目 */
+      .item {
+        border-top: 1px solid var(--line); padding: 14px 0 12px;
+        display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: start;
+      }
+      .item:first-of-type { border-top: none; }
+      .item .q { font-weight: 700; font-size: 1rem; }
+      .item .q .num {
+        display: inline-block; min-width: 1.7em; text-align: center;
+        background: var(--surface-2); border-radius: 4px; font-size: .85rem;
+        padding: 0 4px; margin-right: 8px; font-weight: 800;
+      }
+      .item .why { grid-column: 1; color: var(--ink-soft); font-size: .87rem; margin-top: 2px; }
+      .seg { grid-row: 1 / span 2; display: flex; gap: 8px; }
+      .seg button {
+        min-height: 44px; padding: 8px 14px; font-size: .95rem; font-weight: 700;
+        border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-soft);
+        border-radius: 8px; cursor: pointer; font-family: inherit; white-space: nowrap;
+      }
+      .seg button[aria-pressed="true"].done { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .seg button[aria-pressed="true"].na { background: var(--surface-2); border-color: var(--na); color: var(--ink); }
+      /* 「ない」ボタン（グラフ編・表編の先頭） */
+      .none-box {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+        background: var(--surface-2); border: 1px dashed var(--na); border-radius: 8px;
+        padding: 12px 14px; margin: 0 0 6px;
+      }
+      .none-box .none-text { font-size: .9rem; color: var(--ink-soft); flex: 1; min-width: 220px; margin: 0; }
+      .none-box .none-text b { color: var(--ink); }
+      .none-btn {
+        min-height: 44px; padding: 8px 16px; font-size: .95rem; font-weight: 800;
+        border: 1.5px solid var(--na); background: var(--surface); color: var(--ink);
+        border-radius: 8px; cursor: pointer; font-family: inherit; white-space: nowrap;
+      }
+      .none-btn.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+      .none-print { display: none; font-weight: 800; color: var(--na); font-size: .92rem; margin: 0 0 8px; }
+      .auto-na-banner {
+        display: none; background: var(--surface-2); border: 1px dashed var(--na); border-radius: 8px;
+        padding: 12px 14px; margin: 0 0 6px; font-size: .9rem; color: var(--ink-soft);
+      }
+      .auto-na-banner.is-on { display: block; }
+      .auto-na-banner b { color: var(--ink); }
+      section.is-none .item { opacity: .72; }
+      .seg button:disabled { opacity: .55; cursor: default; }
+      .status-print { display: none; font-weight: 800; }
+      @media (max-width: 640px) {
+        .item { grid-template-columns: 1fr; }
+        .seg { grid-row: auto; }
+        .seg button { flex: 1; }
+        .item .why { grid-column: 1; }
+      }
+
+      /* 進み具合と出力 */
+      .progress-row { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: .95rem; }
+      .progress-row .plabel { min-width: 5.5em; font-weight: 700; }
+      .bar { flex: 1; height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+      .bar > div { height: 100%; background: var(--accent); width: 0%; transition: width .25s ease; }
+      .progress-row .pcount { min-width: 6.5em; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+      .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      .btn {
+        min-height: 48px; padding: 10px 20px; font-size: 1rem; font-weight: 800;
+        border-radius: 8px; cursor: pointer; font-family: inherit;
+        border: 1.5px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+      }
+      .btn.sub { background: var(--surface); color: var(--accent); }
+      .howto { font-size: .9rem; color: var(--ink-soft); margin-top: 12px; }
+      .howto b { color: var(--ink); }
+
+      .print-head { display: none; }
+      .print-sign { display: none; }
+
+      /* 印刷用レイアウト（プレビュー表示と印刷で共通） */
+      body.preview .no-print,
+      body.preview .seg,
+      body.preview #btn-txt,
+      body.preview #progress,
+      body.preview .howto.screen-only { display: none !important; }
+      body.preview .status-print { display: inline-block; }
+      body.preview .none-box, body.preview .auto-na-banner { display: none !important; }
+      body.preview .none-print.is-on { display: block; }
+      body.preview .print-head { display: block; }
+      body.preview .print-sign { display: block; }
+      body.preview { background: #fff; }
+
+      @media print {
+        :root {
+          --bg: #fff; --surface: #fff; --surface-2: #f0f0f0;
+          --ink: #111; --ink-soft: #444; --line: #bbb;
+          --accent: #14604a; --accent-ink: #fff; --accent-soft: #e2efe8;
+          --warn-bg: #fdf0ef; --warn-line: #c0392b; --warn-ink: #a02318;
+          --shadow: none;
+        }
+        body { background: #fff; font-size: 13.5px; }
+        .wrap { max-width: none; padding: 0; }
+        .no-print, .seg, .actions, #progress, .howto.screen-only, .none-box, .auto-na-banner { display: none !important; }
+        .none-print.is-on { display: block; }
+        .status-print { display: inline-block; }
+        .print-head { display: block; }
+        .print-sign { display: block; }
+        section.card { border: none; box-shadow: none; padding: 10px 0 14px; margin: 0 0 8px; page-break-inside: avoid; }
+        .warning { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        input[type="text"], input[type="date"] { border: none; border-bottom: 1px solid #999; border-radius: 0; padding: 2px 2px; }
+        .item { padding: 8px 0 7px; }
+      }
+      .print-sign { margin-top: 10px; font-size: .92rem; color: var(--ink-soft); }
+      @media (prefers-reduced-motion: reduce) {
+        .bar > div { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="print-head">
+        <h1>レポートセルフチェックシート</h1>
+      </div>
+      <h1 class="no-print">レポートセルフチェックシート</h1>
+      <p class="lead no-print">レポートを提出前に自分で確認するためのチェックシートです。まず一番上の「レポート全体」でレポート作成支援ツールでのチェックを済ませたか記録し、続いて図（グラフ）と表をお手本と見比べながら1つずつ確認してください。終わったら印刷／PDFにしてレポートに添付してください。<br>入力した内容は保存されません。ページを閉じたり再読み込みしたりすると、氏名・学籍番号・チェック状態はすべて消えます。終わったら、ページを閉じる前に印刷／PDF保存（またはテキストでダウンロード）をしてください。</p>
+
+      <div class="warning" role="alert">
+        <p>このセルフチェックは目安です。これで安心しないでください。</p>
+        <p>指導教員からの指示を優先してください。</p>
+      </div>
+
+      <section class="card" aria-labelledby="info-h">
+        <h2 id="info-h">基本情報</h2>
+        <p class="sec-note">印刷したときに先頭へ表示されます。</p>
+        <div class="fields">
+          <div>
+            <label class="flabel" for="f-date">レポート提出日</label>
+            <input type="date" id="f-date" />
+          </div>
+          <div>
+            <label class="flabel" for="f-sid">学籍番号</label>
+            <input type="text" id="f-sid" autocomplete="off" placeholder="例：1234567" />
+          </div>
+          <div class="wide">
+            <label class="flabel" for="f-name">氏名</label>
+            <input type="text" id="f-name" autocomplete="name" placeholder="例：徳島 花子" />
+          </div>
+          <div class="wide">
+            <label class="flabel" for="f-title">レポート（実験）のタイトル</label>
+            <input type="text" id="f-title" placeholder="例：酵素反応の温度依存性" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="report-h" data-section="report">
+<h2 id="report-h">レポート全体 <span class="count" data-count></span></h2>
+<p class="sec-note">まずレポート全体のチェックから始めてください。レポート作成支援ツールで全体のセルフチェックを済ませたか、ここで記録してください。</p>
+
+<div class="item" data-done-label="行った">
+<div class="q"><span class="num">1</span>レポート作成支援ツールでレポート全体のセルフチェックを行った</div>
+<div class="why">文章のチェック（だ・である調、有効数字、図表番号の整合など）はレポート作成支援ツール側で行います。行ったら「行った」を押してください。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">行った</button></div>
+<span class="status-print"></span>
+</div>
+</section>
+
+<section class="card no-print" aria-labelledby="ex-h">
+        <h2 id="ex-h">お手本</h2>
+        <p class="sec-note">まずお手本の形を確認してから、下のチェックリストに進んでください（データは例です）。</p>
+
+        <div class="example">
+          <p class="ex-title"><span class="tag">グラフ</span>目盛り・軸ラベル・単位・適切な線</p>
+          <figure>
+            <div class="fig-scroll">
+              <svg class="chart" viewBox="0 0 560 400" role="img" aria-label="お手本のグラフ：横軸は時間（分）、縦軸は生成物濃度。測定点と、データに合わせた近似曲線が描かれている">
+                <!-- 注釈 -->
+                <g font-size="12.5" fill="var(--ink-soft)">
+                  <text x="18" y="52">目盛り数値</text>
+                  <line x1="86" y1="56" x2="113" y2="73" stroke="var(--ink-soft)" stroke-width="1"/>
+                  <text x="330" y="30">測定点と適切な線（例：近似曲線）</text>
+                  <line x1="392" y1="34" x2="404" y2="86" stroke="var(--ink-soft)" stroke-width="1"/>
+                  <text x="352" y="382">軸ラベル＋単位</text>
+                  <line x1="404" y1="368" x2="404" y2="348" stroke="var(--ink-soft)" stroke-width="1"/>
+                </g>
+                <!-- プロットエリアの枠 -->
+                <rect x="110" y="40" width="410" height="260" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+                <!-- 目盛り -->
+                <g stroke="var(--ink)" stroke-width="1.4">
+                  <line x1="110" y1="300" x2="116" y2="300"/><line x1="110" y1="244" x2="116" y2="244"/>
+                  <line x1="110" y1="188" x2="116" y2="188"/><line x1="110" y1="131" x2="116" y2="131"/>
+                  <line x1="110" y1="75" x2="116" y2="75"/>
+                  <line x1="110" y1="294" x2="110" y2="300"/><line x1="178" y1="294" x2="178" y2="300"/>
+                  <line x1="247" y1="294" x2="247" y2="300"/><line x1="315" y1="294" x2="315" y2="300"/>
+                  <line x1="383" y1="294" x2="383" y2="300"/><line x1="452" y1="294" x2="452" y2="300"/>
+                  <line x1="520" y1="294" x2="520" y2="300"/>
+                </g>
+                <g font-size="13" fill="var(--ink)" text-anchor="end" font-variant-numeric="tabular-nums">
+                  <text x="98" y="304">0</text><text x="98" y="248">0.3</text>
+                  <text x="98" y="192">0.6</text><text x="98" y="135">0.9</text>
+                  <text x="98" y="79">1.2</text>
+                </g>
+                <g font-size="13" fill="var(--ink)" text-anchor="middle" font-variant-numeric="tabular-nums">
+                  <text x="110" y="324">0</text><text x="178" y="324">5</text>
+                  <text x="247" y="324">10</text><text x="315" y="324">15</text>
+                  <text x="383" y="324">20</text><text x="452" y="324">25</text>
+                  <text x="520" y="324">30</text>
+                </g>
+                <!-- データに合わせた線（近似曲線の例）と測定点 -->
+                <path d="M110,300 C160,205 220,168 280,143 C350,113 440,90 520,79" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+                <g fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2">
+                  <circle cx="110" cy="300" r="4.5"/><circle cx="178" cy="216" r="4.5"/>
+                  <circle cx="247" cy="165" r="4.5"/><circle cx="315" cy="131" r="4.5"/>
+                  <circle cx="383" cy="108" r="4.5"/><circle cx="452" cy="92" r="4.5"/>
+                  <circle cx="520" cy="82" r="4.5"/>
+                </g>
+                <!-- 軸ラベル -->
+                <text x="315" y="352" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">時間 [min]</text>
+                <text x="30" y="170" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle" transform="rotate(-90 30 170)">生成物濃度 [mmol/L]</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap">図1　反応時間と生成物濃度の関係</figcaption>
+          </figure>
+          <ul class="points">
+            <li><b>目盛り数値</b>まで付ける（線だけでは値を読み取れない）</li>
+            <li>軸ラベルは「<b>量の名前 [単位]</b>」の形で書く</li>
+            <li>線は<b>データに応じて適切なもの</b>を選ぶ（近似線は直線・曲線のどちらもあり、プロット同士をつなぐ場合もある。この例は近似曲線）</li>
+            <li>図番号とタイトルは<b>図の下</b>に書く</li>
+          </ul>
+        </div>
+
+        <div class="example">
+          <p class="ex-title"><span class="tag">表</span>三線表（横線3本・見出しに単位）</p>
+          <p class="tbl-cap">表1　温度と反応速度の関係</p>
+          <div class="fig-scroll">
+            <table class="sample">
+              <thead>
+                <tr><th>温度 [℃]</th><th>反応速度 [mmol·min<sup>−1</sup>]</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>10</td><td>0.85</td></tr>
+                <tr><td>20</td><td>1.63</td></tr>
+                <tr><td>30</td><td>2.94</td></tr>
+                <tr><td>40</td><td>5.12</td></tr>
+                <tr><td>50</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tbl-note">※ 50 ℃は測定できなかったため「—」とした。</p>
+          <ul class="points">
+            <li><b>縦線は引かない</b>。横線は「一番上」「見出し行の下」「一番下」の<b>3本だけ</b></li>
+            <li>単位は数値ごとに付けず、<b>見出しにまとめる</b></li>
+            <li>列の中では<b>小数点以下の桁を揃える</b>（0.85、1.63、2.94…）</li>
+            <li>表番号とタイトルは<b>表の上</b>に書く。欠測は「—」で明示する</li>
+          </ul>
+        </div>
+      </section>
+
+<section class="card" aria-labelledby="graph-h" data-section="graph">
+<h2 id="graph-h">グラフ編 <span class="count" data-count></span></h2>
+<p class="sec-note">レポートにあるすべてのグラフについて確認してください。記録欄は1組だけなので、1つでも不十分なグラフがある項目は「できている」を押さないでください。「該当なし」のボタンがある項目では、凡例のないグラフなど、当てはまらない場合に「該当なし」を選んでください。選んだボタンをもう一度押すと取り消せます。グラフが1つもない場合は、下の「このレポートにグラフはない」ボタンを使ってください。</p>
+<div class="none-box">
+<p class="none-text"><b>グラフがない場合：</b>このボタンを押すと、このセクションの全項目が「該当なし」になり、各項目のボタンは押せなくなります。押し間違えたら、もう一度このボタンを押すと取り消せます（取り消すと、押す前の状態に戻ります）。氏名などの入力は消えません。</p>
+<button type="button" class="none-btn" data-none-btn aria-pressed="false">このレポートにグラフはない</button>
+</div>
+<p class="none-print" data-none-print>※ このレポートにグラフはない（全項目を「該当なし」とした）</p>
+
+<div class="item">
+<div class="q"><span class="num">1</span>両軸に目盛りと目盛り数値が付いている</div>
+<div class="why">目盛り線だけでは値を読み取れません。数値まで付いているか確認してください。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">2</span>縦軸・横軸の両方に軸ラベルがある</div>
+<div class="why">何を測った量なのか、両軸とも書かれているか確認してください。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">3</span>軸ラベルに単位が付いている</div>
+<div class="why">「時間 [min]」のように単位まで書きます。個数や割合など、単位のない量のときは「該当なし」です。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button><button type="button" class="na" data-val="na" aria-pressed="false">該当なし</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">4</span>目盛りの範囲・間隔がデータに合っている</div>
+<div class="why">範囲が広すぎて変化が見えない、逆に狭すぎて差が大きく見えすぎる、といったことがないか確認してください。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">5</span>データ系列が複数あるときは凡例がある</div>
+<div class="why">系列が1つだけのグラフでは「該当なし」です。複数あるときは、どれがどの条件か分かるようにしてください。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button><button type="button" class="na" data-val="na" aria-pressed="false">該当なし</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">6</span>データに応じて、適切な線を引いている</div>
+<div class="why">線の引き方はデータによって変わります。近似線は直線の場合も曲線の場合もあり、プロット同士を線でつなぐことが適切な場合もあります。データの性質や示したいことに合った線を選んでください。線を引かないグラフでは「該当なし」です。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button><button type="button" class="na" data-val="na" aria-pressed="false">該当なし</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">7</span>図番号と図タイトルが図の下に書かれている</div>
+<div class="why">図のタイトルは下、表のタイトルは上、が約束です。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button></div>
+<span class="status-print"></span>
+</div>
+</section>
+
+<section class="card" aria-labelledby="table-h" data-section="table">
+<h2 id="table-h">表編 <span class="count" data-count></span></h2>
+<p class="sec-note">レポートにあるすべての表について確認してください。記録欄は1組だけなので、1つでも不十分な表がある項目は「できている」を押さないでください。表が1つもない場合は、下の「このレポートに表はない」ボタンを使ってください。</p>
+<div class="none-box">
+<p class="none-text"><b>表がない場合：</b>このボタンを押すと、このセクションの全項目が「該当なし」になり、各項目のボタンは押せなくなります。押し間違えたら、もう一度このボタンを押すと取り消せます（取り消すと、押す前の状態に戻ります）。氏名などの入力は消えません。</p>
+<button type="button" class="none-btn" data-none-btn aria-pressed="false">このレポートに表はない</button>
+</div>
+<p class="none-print" data-none-print>※ このレポートに表はない（全項目を「該当なし」とした）</p>
+
+<div class="item">
+<div class="q"><span class="num">1</span>縦線を引いていない</div>
+<div class="why">学術論文の表（三線表）では縦線を使いません。罫線の初期設定で入っていることが多いので注意してください。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">2</span>横線は3本だけ（一番上・見出し行の下・一番下）</div>
+<div class="why">行ごとの横線は引きません。小計やグループ分けで補助線を足した場合は、その線に意味があるか考えてください。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">3</span>単位は見出しにまとめ、数値には付けていない</div>
+<div class="why">「0.85 mmol/min」のように数値ごとに付けるのではなく、見出しに「反応速度 [mmol·min⁻¹]」とまとめます。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button><button type="button" class="na" data-val="na" aria-pressed="false">該当なし</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">4</span>列の中で小数点以下の桁数が揃っている</div>
+<div class="why">同じ列の中で 0.85 と 1.6 のように桁がばらばらになっていないか、列ごとに確認してください。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button><button type="button" class="na" data-val="na" aria-pressed="false">該当なし</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">5</span>表番号と表タイトルが表の上に書かれている</div>
+<div class="why">表のタイトルは上、図のタイトルは下、が約束です。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">6</span>欠測・測定できなかった値は「—」などで明示している</div>
+<div class="why">空欄のままでは「測り忘れ」か「測れなかった」のか分かりません。欠測がない表では「該当なし」です。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button><button type="button" class="na" data-val="na" aria-pressed="false">該当なし</button></div>
+<span class="status-print"></span>
+</div>
+</section>
+
+<section class="card" aria-labelledby="common-h" data-section="common">
+<h2 id="common-h">共通編 <span class="count" data-count></span></h2>
+<p class="sec-note">図表と本文のつながりを確認してください。グラフと表の両方がない場合は、このセクションも自動で「該当なし」になります。</p>
+<div class="auto-na-banner" data-common-auto-banner><b>グラフも表もないため：</b>共通編の全項目を自動で「該当なし」にしました。グラフ編・表編のどちらかの「ない」を取り消すと、共通編も元の状態に戻ります。</div>
+<p class="none-print" data-common-auto-print>※ グラフも表もないため、共通編も全項目を「該当なし」とした</p>
+
+<div class="item">
+<div class="q"><span class="num">1</span>本文中でその図表に触れている</div>
+<div class="why">「図1に示す」「表2のとおり」のように、本文から図表へ案内があるか確認してください。置いただけの図表は読み手に届きません。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button></div>
+<span class="status-print"></span>
+</div>
+<div class="item">
+<div class="q"><span class="num">2</span>図表番号に抜け・重複がない</div>
+<div class="why">図1の次がいきなり図3になっていないか、同じ番号が2つないか、図と表を別々に数えて確認してください。</div>
+<div class="seg"><button type="button" class="done" data-val="done" aria-pressed="false">できている</button></div>
+<span class="status-print"></span>
+</div>
+</section>
+
+<section class="card" aria-labelledby="out-h">
+<h2 id="out-h">結果と出力</h2>
+<div id="progress">
+<div class="progress-row"><span class="plabel">レポート全体</span><div class="bar"><div data-bar="report"></div></div><span class="pcount" data-pcount="report"></span></div>
+<div class="progress-row"><span class="plabel">グラフ編</span><div class="bar"><div data-bar="graph"></div></div><span class="pcount" data-pcount="graph"></span></div>
+<div class="progress-row"><span class="plabel">表編</span><div class="bar"><div data-bar="table"></div></div><span class="pcount" data-pcount="table"></span></div>
+<div class="progress-row"><span class="plabel">共通編</span><div class="bar"><div data-bar="common"></div></div><span class="pcount" data-pcount="common"></span></div>
+<div class="progress-row"><span class="plabel">全体</span><div class="bar"><div data-bar="all"></div></div><span class="pcount" data-pcount="all"></span></div>
+</div>
+<p class="howto screen-only" id="remain-note"></p>
+<div class="actions">
+<button type="button" class="btn" id="btn-preview">印刷用レイアウトを表示</button>
+<button type="button" class="btn sub" id="btn-txt">結果をテキストでダウンロード</button>
+</div>
+<p class="howto screen-only">
+<b>PDFで提出する場合：</b>「印刷用レイアウトを表示」を押してから、ブラウザのメニュー（スマホは共有メニュー内の「印刷」、PCは Ctrl+P／⌘+P）で「PDFに保存」を選んでください。印刷用レイアウトでは、お手本とボタンが消え、基本情報・注意書き・チェック結果だけが残ります。
+</p>
+<p class="print-sign">確認した本人の署名（任意）：＿＿＿＿＿＿＿＿＿＿＿＿</p>
+</section>
+
+</div>
+
+<script>
+(function () {
+"use strict";
+
+// 日付の初期値＝今日
+var dateInput = document.getElementById("f-date");
+var now = new Date();
+var pad = function (n) { return (n < 10? "0": "") + n;};
+dateInput.value = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+
+var sections = Array.prototype.slice.call(document.querySelectorAll("[data-section]"));
+var state = new Map(); // item element -> "done" | "na"
+var noneSections = new Set(); // 「グラフはない」「表はない」ボタンで丸ごと該当なしにしたセクション
+var noneNames = { graph: "グラフ", table: "表" };
+
+function sectionItems(sec) {
+return Array.prototype.slice.call(sec.querySelectorAll(".item"));
+}
+
+function refresh() {
+var totalAll = 0, answeredAll = 0;
+sections.forEach(function (sec) {
+var items = sectionItems(sec);
+var answered = items.filter(function (it) { return state.has(it);}).length;
+totalAll += items.length; answeredAll += answered;
+var key = sec.getAttribute("data-section");
+var countEl = sec.querySelector("[data-count]");
+if (countEl) countEl.textContent = answered + " / " + items.length + " 項目確認済み";
+var bar = document.querySelector('[data-bar="' + key + '"]');
+if (bar) bar.style.width = (items.length? (answered / items.length) * 100: 0) + "%";
+var pc = document.querySelector('[data-pcount="' + key + '"]');
+if (pc) pc.textContent = answered + " / " + items.length;
+items.forEach(function (it) {
+var sp = it.querySelector(".status-print");
+var v = state.get(it);
+if (sp) {
+sp.textContent = v === "done"? "✓ " + (it.getAttribute("data-done-label") || "できている"): (v === "na"? "― 該当なし": "（未チェック）");
+sp.style.color = v === "done"? "var(--ok)": (v === "na"? "var(--na)": "var(--todo)");
+}
+});
+});
+var barAll = document.querySelector('[data-bar="all"]');
+if (barAll) barAll.style.width = (totalAll? (answeredAll / totalAll) * 100: 0) + "%";
+var pcAll = document.querySelector('[data-pcount="all"]');
+if (pcAll) pcAll.textContent = answeredAll + " / " + totalAll;
+var remain = totalAll - answeredAll;
+var note = document.getElementById("remain-note");
+if (note) {
+note.textContent = remain === 0
+? "全項目を確認しました。印刷／PDFにしてレポートに添付してください。"
+: "未チェックの項目が " + remain + " 件あります。印刷する前にすべて確認してください。";
+note.style.color = remain === 0? "var(--ok)": "var(--todo)";
+note.style.fontWeight = "700";
+}
+}
+
+sections.forEach(function (sec) {
+sectionItems(sec).forEach(function (item) {
+var buttons = Array.prototype.slice.call(item.querySelectorAll(".seg button"));
+buttons.forEach(function (btn) {
+btn.addEventListener("click", function () {
+var val = btn.getAttribute("data-val");
+if (state.get(item) === val) {
+state.delete(item);
+buttons.forEach(function (b) { b.setAttribute("aria-pressed", "false");});
+} else {
+state.set(item, val);
+buttons.forEach(function (b) {
+b.setAttribute("aria-pressed", b === btn? "true": "false");
+});
+}
+refresh();
+});
+});
+});
+});
+
+// 「このレポートにグラフ／表はない」ボタン（トグル式）：
+// 押すとそのセクションの全項目を「該当なし」にし、各項目のボタンを無効にする。
+// もう一度押すと取り消し、押す前の状態に戻る（氏名などの入力は消えない）。
+// グラフと表の両方が「ない」になると、共通編も自動で「該当なし」になる。
+var savedStates = {}; // section key -> Map(item -> "done"|"na"|null)
+var commonAutoActive = false;
+var commonSaved = null;
+
+function syncItemButtons(item) {
+var v = state.get(item);
+Array.prototype.slice.call(item.querySelectorAll(".seg button")).forEach(function (b) {
+b.setAttribute("aria-pressed", b.getAttribute("data-val") === v ? "true" : "false");
+});
+}
+function setItemButtonsDisabled(item, disabled) {
+Array.prototype.slice.call(item.querySelectorAll(".seg button")).forEach(function (b) {
+b.disabled = disabled;
+});
+}
+function findSection(key) {
+for (var i = 0; i < sections.length; i++) {
+if (sections[i].getAttribute("data-section") === key) return sections[i];
+}
+return null;
+}
+function updateCommonAuto() {
+var should = noneSections.has("graph") && noneSections.has("table");
+var commonSec = findSection("common");
+if (!commonSec) return;
+var banner = commonSec.querySelector("[data-common-auto-banner]");
+var np = commonSec.querySelector("[data-common-auto-print]");
+if (should && !commonAutoActive) {
+commonAutoActive = true;
+commonSaved = new Map();
+sectionItems(commonSec).forEach(function (item) {
+commonSaved.set(item, state.has(item) ? state.get(item) : null);
+state.set(item, "na");
+syncItemButtons(item);
+setItemButtonsDisabled(item, true);
+});
+commonSec.classList.add("is-none");
+if (banner) banner.classList.add("is-on");
+if (np) np.classList.add("is-on");
+} else if (!should && commonAutoActive) {
+commonAutoActive = false;
+sectionItems(commonSec).forEach(function (item) {
+var prev = commonSaved ? commonSaved.get(item) : null;
+if (prev) state.set(item, prev); else state.delete(item);
+syncItemButtons(item);
+setItemButtonsDisabled(item, false);
+});
+commonSaved = null;
+commonSec.classList.remove("is-none");
+if (banner) banner.classList.remove("is-on");
+if (np) np.classList.remove("is-on");
+}
+}
+
+sections.forEach(function (sec) {
+var noneBtn = sec.querySelector("[data-none-btn]");
+if (!noneBtn) return;
+var originalLabel = noneBtn.textContent;
+noneBtn.addEventListener("click", function () {
+var key = sec.getAttribute("data-section");
+var np = sec.querySelector("[data-none-print]");
+if (!noneSections.has(key)) {
+// 設定する：現在の状態を保存してから全項目を「該当なし」に
+var saved = new Map();
+sectionItems(sec).forEach(function (item) {
+saved.set(item, state.has(item) ? state.get(item) : null);
+state.set(item, "na");
+syncItemButtons(item);
+setItemButtonsDisabled(item, true);
+});
+savedStates[key] = saved;
+noneSections.add(key);
+sec.classList.add("is-none");
+noneBtn.classList.add("is-on");
+noneBtn.setAttribute("aria-pressed", "true");
+noneBtn.textContent = "✓ " + originalLabel + "（設定済み・もう一度押すと取り消し）";
+if (np) np.classList.add("is-on");
+} else {
+// 取り消す：保存しておいた押す前の状態に戻す
+var prevMap = savedStates[key];
+sectionItems(sec).forEach(function (item) {
+var prev = prevMap ? prevMap.get(item) : null;
+if (prev) state.set(item, prev); else state.delete(item);
+syncItemButtons(item);
+setItemButtonsDisabled(item, false);
+});
+delete savedStates[key];
+noneSections.delete(key);
+sec.classList.remove("is-none");
+noneBtn.classList.remove("is-on");
+noneBtn.setAttribute("aria-pressed", "false");
+noneBtn.textContent = originalLabel;
+if (np) np.classList.remove("is-on");
+}
+updateCommonAuto();
+refresh();
+});
+});
+
+// 印刷用レイアウトの切り替え
+var previewBtn = document.getElementById("btn-preview");
+previewBtn.addEventListener("click", function () {
+var on = document.body.classList.toggle("preview");
+previewBtn.textContent = on? "通常の表示にもどす": "印刷用レイアウトを表示";
+if (on) window.scrollTo({ top: 0, behavior: "smooth"});
+});
+
+// テキストダウンロード
+function val(id) {
+var el = document.getElementById(id);
+return el && el.value? el.value: "（未記入）";
+}
+document.getElementById("btn-txt").addEventListener("click", function () {
+var lines = [];
+lines.push("レポートセルフチェック結果");
+lines.push("レポート提出日：" + val("f-date"));
+lines.push("学籍番号：" + val("f-sid"));
+lines.push("氏名：" + val("f-name"));
+lines.push("レポート（実験）のタイトル：" + val("f-title"));
+lines.push("");
+lines.push("注意：このセルフチェックは目安です。指導教員からの指示を優先してください。");
+var names = { report: "レポート全体", graph: "グラフ編", table: "表編", common: "共通編"};
+sections.forEach(function (sec) {
+lines.push("");
+lines.push("");
+lines.push("【" + names[sec.getAttribute("data-section")] + "】");
+if (noneSections.has(sec.getAttribute("data-section"))) {
+lines.push("※ このレポートに" + noneNames[sec.getAttribute("data-section")] + "はないため、全項目を「該当なし」とした");
+}
+if (sec.getAttribute("data-section") === "common" && commonAutoActive) {
+lines.push("※ グラフも表もないため、全項目を「該当なし」とした");
+}
+sectionItems(sec).forEach(function (it, i) {
+var q = it.querySelector(".q").textContent.replace(/^\s*\d+\s*/, "").trim();
+var v = state.get(it);
+var mark = v === "done"? "○ " + (it.getAttribute("data-done-label") || "できている"): (v === "na"? "― 該当なし": "× 未チェック");
+lines.push((i + 1) + ". " + q + " …… " + mark);
+});
+});
+var blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8"});
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url;
+a.download = "レポートセルフチェック結果.txt";
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+setTimeout(function () { URL.revokeObjectURL(url);}, 2000);
+});
+
+refresh();
+})();
+</script>
+</body>
+</html>
